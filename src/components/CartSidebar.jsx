@@ -1,56 +1,68 @@
 import React from 'react';
+import { useCart } from '../context/CartContext';
 import '../styles/CartSidebar.css';
 
-function CartSidebar({ isOpen, onClose, cart, onUpdateQuantity, onRemoveItem }) {
+function CartSidebar() {
+  const {
+    cart,
+    isCartOpen,
+    toggleCart,
+    updateQuantity,
+    removeFromCart
+  } = useCart();
 
   const calculateTotal = () => {
-    return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+    return cart.reduce(
+      (total, item) => total + item.price * item.quantity,
+      0
+    );
   };
 
   return (
-    <div className={`cart-sidebar ${isOpen ? 'open' : ''}`}>
-      
-      {/* Header */}
+    <div className={`cart-sidebar ${isCartOpen ? 'open' : ''}`}>
+
       <div className="cart-header">
         <h2>Your Cart</h2>
-        <button onClick={onClose} className="close-btn">✕</button>
+        <button onClick={toggleCart} className="close-btn">✕</button>
       </div>
 
-      {/* Items */}
       <div className="cart-items">
         {cart.length === 0 ? (
-          <p>Your cart is empty</p>
+          <p className="empty-cart">Your cart is empty</p>
         ) : (
           cart.map(item => (
             <div key={item.id} className="cart-item">
+              <img src={item.image} alt={item.name} className="cart-item-image" />
 
-              <img src={item.image} alt={item.name} width="60" />
-
-              <div>
+              <div className="cart-item-details">
                 <h4>{item.name}</h4>
-                <p>${item.price}</p>
+                <p>${item.price.toFixed(2)}</p>
               </div>
 
-              <div>
-                <button onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}>−</button>
+              <div className="cart-item-quantity">
+                <button onClick={() => updateQuantity(item.id, item.quantity - 1)}>
+                  −
+                </button>
                 <span>{item.quantity}</span>
-                <button onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}>+</button>
+                <button onClick={() => updateQuantity(item.id, item.quantity + 1)}>
+                  +
+                </button>
               </div>
 
-              <button onClick={() => onRemoveItem(item.id)}>X</button>
-
+              <button onClick={() => removeFromCart(item.id)}>✕</button>
             </div>
           ))
         )}
       </div>
 
-      {/* Footer */}
       {cart.length > 0 && (
         <div className="cart-footer">
-          <h3>Total: ${calculateTotal().toFixed(2)}</h3>
+          <div className="cart-total">
+            <span>Total:</span>
+            <span>${calculateTotal().toFixed(2)}</span>
+          </div>
         </div>
       )}
-
     </div>
   );
 }
